@@ -27,6 +27,7 @@
       --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
       --radius: 8px;
       --max: 1220px;
+      --page-pad: 16px;
     }
 
     * { box-sizing: border-box; }
@@ -91,30 +92,49 @@
     .skip-link:focus { transform: translateY(0); }
 
     .shell {
-      width: min(100% - 32px, var(--max));
+      width: min(100% - calc(var(--page-pad) * 2), var(--max));
       margin: 0 auto;
-      padding: 26px 0 72px;
+      padding: 0 0 72px;
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
+      min-height: 70px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+      background:
+        linear-gradient(90deg, rgba(65, 244, 255, 0.08), transparent 34%, rgba(165, 120, 255, 0.08)),
+        rgba(5, 8, 22, 0.82);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
+      width: min(100% - calc(var(--page-pad) * 2), var(--max));
+      min-height: 70px;
+      margin: 0 auto;
       padding: 14px 0;
-      backdrop-filter: blur(18px);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 0.7rem;
+      min-width: 0;
       font-weight: 800;
       letter-spacing: 0;
       color: white;
+    }
+
+    .brand span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .mark {
@@ -151,11 +171,16 @@
     .hero {
       position: relative;
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-      gap: 2rem;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 400px);
+      gap: clamp(1.4rem, 4vw, 3.3rem);
       align-items: center;
-      min-height: 74vh;
-      padding: 58px 0 38px;
+      min-height: calc(100vh - 70px);
+      padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 4rem);
+      isolation: isolate;
+    }
+
+    .hero > div:first-child {
+      min-width: 0;
     }
 
     .eyebrow {
@@ -180,8 +205,8 @@
     }
 
     h1 {
-      max-width: 780px;
-      font-size: clamp(3rem, 9vw, 6.8rem);
+      max-width: 860px;
+      font-size: clamp(3rem, 8vw, 6.25rem);
       letter-spacing: 0;
     }
 
@@ -229,6 +254,9 @@
     .button:hover { transform: translateY(-1px); }
 
     .console {
+      width: 100%;
+      max-width: 400px;
+      justify-self: end;
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.055));
@@ -636,7 +664,14 @@
 
     @media (max-width: 980px) {
       .hero, .layout { grid-template-columns: 1fr; }
-      .hero { min-height: auto; }
+      .hero {
+        min-height: auto;
+        padding-top: 3.2rem;
+      }
+      .console {
+        justify-self: stretch;
+        max-width: none;
+      }
       .sidebar {
         position: relative;
         top: auto;
@@ -650,9 +685,18 @@
     }
 
     @media (max-width: 620px) {
-      .shell { width: min(100% - 22px, var(--max)); }
-      .topbar { align-items: flex-start; flex-direction: column; }
+      :root { --page-pad: 11px; }
+      .nav-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
       .toplinks { justify-content: flex-start; }
+      .pill { font-size: 0.84rem; min-height: 34px; }
+      .hero { padding-top: 2.4rem; }
+      .console { animation: none; }
       .sidebar nav, .infographic { grid-template-columns: 1fr; }
       .doc-section { padding: 1rem; }
       pre code > span { padding-left: 3.5rem; }
@@ -683,8 +727,8 @@
 </head>
 <body id="top">
   <a class="skip-link" href="#content">Skip to content</a>
-  <div class="shell">
-    <header class="topbar" aria-label="Site header">
+  <header class="topbar" aria-label="Site header">
+    <div class="nav-inner">
       <a class="brand" href="#top" aria-label="HTML Is Not What You Think home">
         <span class="mark" aria-hidden="true">H</span>
         <span>HTML Is Not What You Think</span>
@@ -694,8 +738,10 @@
         <a class="pill" href="#accessibility">Accessibility</a>
         <a class="pill" href="#faq">FAQ</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
+  <div class="shell">
     <section class="hero" aria-labelledby="page-title">
       <div>
         <span class="eyebrow">Advanced developer handbook · HTML only</span>
@@ -761,6 +807,17 @@
           <p>Browsers parse HTML into tokens, build the DOM tree, combine it with CSSOM, calculate layout, paint pixels, and expose accessibility semantics. The DOM is not your source file; it is the browser's living representation of that file.</p>
           <pre><code><span><span class="tag">&lt;!doctype html&gt;</span></span><span><span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="value">"en"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;head&gt;&lt;title&gt;</span><span class="text">A meaningful document</span><span class="tag">&lt;/title&gt;&lt;/head&gt;</span></span><span>  <span class="tag">&lt;body&gt;&lt;h1&gt;</span><span class="text">The page begins with structure</span><span class="tag">&lt;/h1&gt;&lt;/body&gt;</span></span><span><span class="tag">&lt;/html&gt;</span></span></code></pre>
           <div class="callout know"><strong>Did You Know?</strong>HTML can create interactive disclosure widgets, validation states, media players, forms, and navigation without JavaScript.</div>
+          <h3>How Browsers Process HTML</h3>
+          <p>When a browser receives an HTML file it runs through five key steps:</p>
+          <ol>
+            <li><strong>Tokenisation</strong> — The raw bytes are converted into meaningful tokens (start tags, end tags, attributes, text).</li>
+            <li><strong>Tree construction</strong> — Tokens are assembled into the <em>DOM tree</em>, a live, object-based representation of the document.</li>
+            <li><strong>Style calculation</strong> — CSS rules are matched to DOM nodes, producing the <em>CSSOM</em>.</li>
+            <li><strong>Layout</strong> — The browser calculates the size and position of every element on the page.</li>
+            <li><strong>Paint &amp; Composite</strong> — Pixels are drawn to screen layers, then composited into the final image you see.</li>
+          </ol>
+          <div class="callout tip"><strong>Tip</strong>The DOM is not the same as your HTML source file. Browsers silently fix errors (e.g. missing <code>&lt;tbody&gt;</code>) and JavaScript can change the DOM without touching the file.</div>
+          <details><summary>Key HTML vocabulary to know</summary><ul><li><strong>Element</strong> — The structural building block: an opening tag, optional content, and a closing tag.</li><li><strong>Attribute</strong> — A name or name=value pair inside an opening tag that configures the element.</li><li><strong>Void element</strong> — An element with no closing tag and no content, e.g. <code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code>.</li><li><strong>Nesting</strong> — Placing elements inside other elements to create hierarchy and meaning.</li></ul></details>
         </section>
 
         <section class="doc-section" id="structure">
@@ -778,6 +835,14 @@
             </tbody>
           </table>
           <div class="callout tip"><strong>Tip</strong>Metadata is part of the user experience: it affects search snippets, sharing previews, bookmarks, browser UI, and accessibility.</div>
+          <h3>The <code>&lt;head&gt;</code> Element In Detail</h3>
+          <p>Everything inside <code>&lt;head&gt;</code> is metadata — information <em>about</em> the page rather than visible content. Common children include:</p>
+          <div class="grid">
+            <article class="card span-4"><h3><code>&lt;meta&gt;</code></h3><p>Declares encoding, viewport settings, social-share data, and search-engine descriptions. Use one <code>charset</code> and one <code>viewport</code> per page.</p></article>
+            <article class="card span-4"><h3><code>&lt;link&gt;</code></h3><p>Connects external resources: stylesheets (<code>rel="stylesheet"</code>), icons (<code>rel="icon"</code>), canonical URLs, and font preloads.</p></article>
+            <article class="card span-4"><h3><code>&lt;title&gt;</code></h3><p>Appears in browser tabs, bookmarks, and search results. Keep it unique per page, under ~60 characters, and descriptive.</p></article>
+          </div>
+          <details><summary>Open Graph &amp; Twitter Card basics</summary><p>Adding <code>og:title</code>, <code>og:description</code>, <code>og:image</code>, and <code>twitter:card</code> meta tags controls how your page appears when shared on social networks. These are read only by crawlers, not browsers rendering the page.</p><pre><code><span><span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:title"</span> <span class="attr">content</span>=<span class="value">"My Guide"</span><span class="tag">&gt;</span></span><span><span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:image"</span> <span class="attr">content</span>=<span class="value">"https://example.com/cover.png"</span><span class="tag">&gt;</span></span><span><span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:card"</span> <span class="attr">content</span>=<span class="value">"summary_large_image"</span><span class="tag">&gt;</span></span></code></pre></details>
         </section>
 
         <section class="doc-section" id="text">
@@ -790,6 +855,21 @@
           </div>
           <pre><code><span><span class="tag">&lt;article&gt;</span></span><span>  <span class="tag">&lt;h2&gt;</span><span class="text">Readable hierarchy</span><span class="tag">&lt;/h2&gt;</span></span><span>  <span class="tag">&lt;p&gt;</span><span class="tag">&lt;strong&gt;</span><span class="text">Important:</span><span class="tag">&lt;/strong&gt;</span><span class="text"> headings are structure, not decoration.</span><span class="tag">&lt;/p&gt;</span></span><span>  <span class="tag">&lt;blockquote</span> <span class="attr">cite</span>=<span class="value">"https://html.spec.whatwg.org/"</span><span class="tag">&gt;</span></span><span>    <span class="tag">&lt;p&gt;</span><span class="text">Use quotes for cited external language.</span><span class="tag">&lt;/p&gt;</span></span><span>  <span class="tag">&lt;/blockquote&gt;</span></span><span>  <span class="tag">&lt;pre&gt;&lt;code&gt;</span><span class="text">&amp;lt;button&amp;gt;Save&amp;lt;/button&amp;gt;</span><span class="tag">&lt;/code&gt;&lt;/pre&gt;</span></span><span><span class="tag">&lt;/article&gt;</span></span></code></pre>
           <details><summary>Beginner mistakes with text</summary><ul><li>Skipping heading levels because a smaller heading looks better.</li><li>Using <code>&lt;br&gt;</code> repeatedly instead of paragraphs or CSS spacing.</li><li>Using <code>&lt;b&gt;</code> when <code>&lt;strong&gt;</code> better communicates importance.</li><li>Putting code examples in plain paragraphs instead of <code>&lt;pre&gt;&lt;code&gt;</code>.</li></ul></details>
+          <h3>Semantic Text Elements Quick Reference</h3>
+          <table class="mini-table">
+            <thead><tr><th>Element</th><th>Meaning</th><th>Common use</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;strong&gt;</code></td><td>Strong importance.</td><td>Critical warnings, key terms.</td></tr>
+              <tr><td><code>&lt;em&gt;</code></td><td>Stress emphasis.</td><td>Changing meaning by tone: "I <em>never</em> said that."</td></tr>
+              <tr><td><code>&lt;mark&gt;</code></td><td>Highlighted / relevant text.</td><td>Search-result highlights.</td></tr>
+              <tr><td><code>&lt;abbr&gt;</code></td><td>Abbreviation with expansion.</td><td><code>&lt;abbr title="HyperText"&gt;HT&lt;/abbr&gt;</code></td></tr>
+              <tr><td><code>&lt;time&gt;</code></td><td>Machine-readable date/time.</td><td><code>&lt;time datetime="2026-05-07"&gt;May 7&lt;/time&gt;</code></td></tr>
+              <tr><td><code>&lt;code&gt;</code></td><td>Inline code fragment.</td><td>Tag names, variable names.</td></tr>
+              <tr><td><code>&lt;kbd&gt;</code></td><td>Keyboard input.</td><td>Press <code>&lt;kbd&gt;Ctrl+S&lt;/kbd&gt;</code></td></tr>
+              <tr><td><code>&lt;samp&gt;</code></td><td>Sample program output.</td><td>Terminal output blocks.</td></tr>
+            </tbody>
+          </table>
+          <div class="callout warn"><strong>Heading hierarchy rule</strong>Never skip heading levels for visual effect. Use CSS to adjust size. An <code>h4</code> directly under an <code>h1</code> breaks the document outline for screen readers.</div>
         </section>
 
         <section class="doc-section" id="links">
@@ -798,6 +878,24 @@
           <p>The anchor element is the web's core primitive. A good link has meaningful text, a real destination, visible focus, and enough context to make sense outside the surrounding paragraph.</p>
           <pre><code><span><span class="tag">&lt;nav</span> <span class="attr">aria-label</span>=<span class="value">"Primary"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"#forms"</span><span class="tag">&gt;</span><span class="text">Forms guide</span><span class="tag">&lt;/a&gt;</span></span><span>  <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"https://example.com"</span> <span class="attr">rel</span>=<span class="value">"noopener"</span><span class="tag">&gt;</span><span class="text">External reference</span><span class="tag">&lt;/a&gt;</span></span><span>  <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"/guide.pdf"</span> <span class="attr">download</span><span class="tag">&gt;</span><span class="text">Download guide</span><span class="tag">&lt;/a&gt;</span></span><span>  <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"mailto:team@example.com"</span><span class="tag">&gt;</span><span class="text">Email team</span><span class="tag">&lt;/a&gt;</span></span><span>  <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"tel:+15550101010"</span><span class="tag">&gt;</span><span class="text">Call support</span><span class="tag">&lt;/a&gt;</span></span><span><span class="tag">&lt;/nav&gt;</span></span></code></pre>
           <div class="callout warn"><strong>Warning</strong>A link labeled "click here" is weak for accessibility and scanning. Name the destination or action directly.</div>
+          <h3>Link Attributes Explained</h3>
+          <table class="mini-table">
+            <thead><tr><th>Attribute</th><th>Value example</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>href</code></td><td><code>#section</code>, <code>/page</code>, <code>https://…</code></td><td>Sets the destination. Relative URLs are preferred for same-site links.</td></tr>
+              <tr><td><code>target</code></td><td><code>_blank</code></td><td>Opens in a new tab. Always pair with <code>rel="noopener noreferrer"</code>.</td></tr>
+              <tr><td><code>rel</code></td><td><code>noopener</code>, <code>nofollow</code></td><td>Declares the relationship and affects security and SEO.</td></tr>
+              <tr><td><code>download</code></td><td><code>guide.pdf</code></td><td>Triggers a file download instead of navigation.</td></tr>
+              <tr><td><code>hreflang</code></td><td><code>fr</code></td><td>Hints the language of the linked document.</td></tr>
+            </tbody>
+          </table>
+          <h3>Types of Links</h3>
+          <div class="grid">
+            <article class="card span-4"><h3>Absolute URLs</h3><p>Include the full scheme and domain: <code>https://example.com/page</code>. Use for external resources, canonical tags, and social meta.</p></article>
+            <article class="card span-4"><h3>Relative URLs</h3><p>Omit the domain: <code>/about</code> or <code>../img/logo.png</code>. Preferred for internal links — they adapt across environments.</p></article>
+            <article class="card span-4"><h3>Fragment links</h3><p>Jump within the same page using <code>#id</code>. The browser scrolls the element with that <code>id</code> into view. Great for table-of-contents navigation.</p></article>
+          </div>
+          <details><summary>Skip-link pattern for keyboard accessibility</summary><p>A skip link is a visually hidden anchor at the very top of the page. When a keyboard user presses Tab, it appears, and activating it jumps focus past repetitive navigation directly into the main content area.</p><pre><code><span><span class="tag">&lt;a</span> <span class="attr">class</span>=<span class="value">"skip-link"</span> <span class="attr">href</span>=<span class="value">"#main-content"</span><span class="tag">&gt;</span><span class="text">Skip to main content</span><span class="tag">&lt;/a&gt;</span></span></code></pre></details>
         </section>
 
         <section class="doc-section" id="media">
@@ -810,6 +908,23 @@
             <article class="card span-4"><h3><code>audio</code></h3><p>Use native controls and provide transcripts for meaningful spoken content.</p></article>
             <article class="card span-4"><h3>Optimization</h3><p>Prefer modern formats, responsive sources, explicit dimensions, and compressed assets.</p></article>
           </div>
+          <h3>Image Format Decision Guide</h3>
+          <table class="mini-table">
+            <thead><tr><th>Format</th><th>Best for</th><th>Key advantage</th></tr></thead>
+            <tbody>
+              <tr><td>AVIF</td><td>Photos &amp; illustrations</td><td>Smallest file sizes (50% smaller than JPEG in many cases).</td></tr>
+              <tr><td>WebP</td><td>Photos, screenshots, UI</td><td>Excellent compression, wide browser support, lossless or lossy.</td></tr>
+              <tr><td>SVG</td><td>Icons, logos, diagrams</td><td>Resolution-independent vector; scales perfectly at any size.</td></tr>
+              <tr><td>PNG</td><td>Transparency, screenshots</td><td>Lossless compression; use when pixel-perfect accuracy matters.</td></tr>
+              <tr><td>JPEG/JPG</td><td>Photos (legacy fallback)</td><td>Universal support; good for baseline compatibility.</td></tr>
+              <tr><td>GIF</td><td>Simple animations (legacy)</td><td>Prefer <code>&lt;video autoplay muted loop&gt;</code> for animation today.</td></tr>
+            </tbody>
+          </table>
+          <h3>Responsive Images with <code>srcset</code></h3>
+          <p>The <code>srcset</code> attribute lets the browser pick the best-resolution image for the display and network. The <code>sizes</code> attribute tells the browser how wide the image will be rendered at various breakpoints.</p>
+          <pre><code><span><span class="tag">&lt;img</span></span><span>  <span class="attr">src</span>=<span class="value">"photo-800.jpg"</span></span><span>  <span class="attr">srcset</span>=<span class="value">"photo-400.jpg 400w, photo-800.jpg 800w, photo-1200.jpg 1200w"</span></span><span>  <span class="attr">sizes</span>=<span class="value">"(max-width: 600px) 100vw, 50vw"</span></span><span>  <span class="attr">alt</span>=<span class="value">"A coastal sunset"</span></span><span>  <span class="attr">width</span>=<span class="value">"800"</span> <span class="attr">height</span>=<span class="value">"533"</span> <span class="attr">loading</span>=<span class="value">"lazy"</span><span class="tag">&gt;</span></span></code></pre>
+          <div class="callout tip"><strong>Tip: always set width &amp; height</strong>Without explicit dimensions the browser cannot reserve space for the image before it loads, causing Cumulative Layout Shift (CLS) — a Core Web Vitals penalty.</div>
+          <details><summary>When to use <code>figure</code> and <code>figcaption</code></summary><p>Wrap an image in <code>&lt;figure&gt;</code> when it is accompanied by a caption that describes or adds context to it. The <code>&lt;figcaption&gt;</code> is associated with the image for assistive technology and can also appear below charts, code snippets, or diagrams.</p><pre><code><span><span class="tag">&lt;figure&gt;</span></span><span>  <span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="value">"chart.png"</span> <span class="attr">alt</span>=<span class="value">"Bar chart showing sales growth Q1–Q4"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;figcaption&gt;</span><span class="text">Figure 1 — Annual sales by quarter.</span><span class="tag">&lt;/figcaption&gt;</span></span><span><span class="tag">&lt;/figure&gt;</span></span></code></pre></details>
         </section>
 
         <section class="doc-section" id="lists-tables">
@@ -818,6 +933,15 @@
           <p>Lists represent grouped content. Tables represent relationships between headers and cells. Do not use tables for layout; use them when comparison, matrices, and records need native structure.</p>
           <pre><code><span><span class="tag">&lt;dl&gt;</span></span><span>  <span class="tag">&lt;dt&gt;</span><span class="text">Semantic HTML</span><span class="tag">&lt;/dt&gt;</span></span><span>  <span class="tag">&lt;dd&gt;</span><span class="text">Markup that communicates meaning, not just appearance.</span><span class="tag">&lt;/dd&gt;</span></span><span><span class="tag">&lt;/dl&gt;</span></span><span><span class="tag">&lt;table&gt;</span></span><span>  <span class="tag">&lt;caption&gt;</span><span class="text">Browser support matrix</span><span class="tag">&lt;/caption&gt;</span></span><span>  <span class="tag">&lt;thead&gt;&lt;tr&gt;&lt;th</span> <span class="attr">scope</span>=<span class="value">"col"</span><span class="tag">&gt;</span><span class="text">Feature</span><span class="tag">&lt;/th&gt;&lt;th</span> <span class="attr">scope</span>=<span class="value">"col"</span><span class="tag">&gt;</span><span class="text">Status</span><span class="tag">&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span></span><span>  <span class="tag">&lt;tbody&gt;&lt;tr&gt;&lt;td</span> <span class="attr">rowspan</span>=<span class="value">"2"</span><span class="tag">&gt;</span><span class="text">Forms</span><span class="tag">&lt;/td&gt;&lt;td&gt;</span><span class="text">Stable</span><span class="tag">&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;</span></span><span><span class="tag">&lt;/table&gt;</span></span></code></pre>
           <div class="callout tip"><strong>Table accessibility</strong>Use <code>caption</code>, <code>thead</code>, <code>tbody</code>, <code>tfoot</code>, <code>th</code>, and <code>scope</code> so assistive technology can announce relationships.</div>
+          <h3>List Types Compared</h3>
+          <div class="grid">
+            <article class="card span-4"><h3><code>&lt;ul&gt;</code> — Unordered</h3><p>Use when order doesn't matter: ingredients, features, tags. Renders as bullets by default.</p></article>
+            <article class="card span-4"><h3><code>&lt;ol&gt;</code> — Ordered</h3><p>Use when sequence matters: steps, rankings, procedures. Rendered with numbers, letters, or Roman numerals.</p></article>
+            <article class="card span-4"><h3><code>&lt;dl&gt;</code> — Description</h3><p>Term–definition pairs: glossaries, metadata labels, Q&amp;A pairs. Each <code>&lt;dt&gt;</code> can have multiple <code>&lt;dd&gt;</code> children.</p></article>
+          </div>
+          <h3>Full Accessible Table Pattern</h3>
+          <pre><code><span><span class="tag">&lt;table&gt;</span></span><span>  <span class="tag">&lt;caption&gt;</span><span class="text">Monthly revenue by product</span><span class="tag">&lt;/caption&gt;</span></span><span>  <span class="tag">&lt;thead&gt;</span></span><span>    <span class="tag">&lt;tr&gt;&lt;th</span> <span class="attr">scope</span>=<span class="value">"col"</span><span class="tag">&gt;</span><span class="text">Product</span><span class="tag">&lt;/th&gt;&lt;th</span> <span class="attr">scope</span>=<span class="value">"col"</span><span class="tag">&gt;</span><span class="text">Jan</span><span class="tag">&lt;/th&gt;&lt;th</span> <span class="attr">scope</span>=<span class="value">"col"</span><span class="tag">&gt;</span><span class="text">Feb</span><span class="tag">&lt;/th&gt;&lt;/tr&gt;</span></span><span>  <span class="tag">&lt;/thead&gt;</span></span><span>  <span class="tag">&lt;tbody&gt;</span></span><span>    <span class="tag">&lt;tr&gt;&lt;th</span> <span class="attr">scope</span>=<span class="value">"row"</span><span class="tag">&gt;</span><span class="text">Widget A</span><span class="tag">&lt;/th&gt;&lt;td&gt;</span><span class="text">$120</span><span class="tag">&lt;/td&gt;&lt;td&gt;</span><span class="text">$140</span><span class="tag">&lt;/td&gt;&lt;/tr&gt;</span></span><span>  <span class="tag">&lt;/tbody&gt;</span></span><span>  <span class="tag">&lt;tfoot&gt;&lt;tr&gt;&lt;th</span> <span class="attr">scope</span>=<span class="value">"row"</span><span class="tag">&gt;</span><span class="text">Total</span><span class="tag">&lt;/th&gt;&lt;td&gt;</span><span class="text">$120</span><span class="tag">&lt;/td&gt;&lt;td&gt;</span><span class="text">$140</span><span class="tag">&lt;/td&gt;&lt;/tr&gt;&lt;/tfoot&gt;</span></span><span><span class="tag">&lt;/table&gt;</span></span></code></pre>
+          <div class="callout danger"><strong>Never use tables for layout</strong>CSS Grid and Flexbox handle layout. A <code>&lt;table&gt;</code> in a layout context confuses screen readers, breaks responsiveness, and makes markup fragile.</div>
         </section>
 
         <section class="doc-section" id="forms">
@@ -842,6 +966,27 @@
             </tbody>
           </table>
           <details><summary>Advanced form techniques</summary><p>Use <code>autocomplete</code> tokens, <code>inputmode</code>, <code>enterkeyhint</code>, <code>formaction</code>, <code>formenctype</code>, <code>aria-describedby</code>, and constraint validation attributes to create robust, accessible forms with minimal custom logic.</p></details>
+          <h3>Native Validation Attributes</h3>
+          <p>HTML provides built-in validation without a single line of JavaScript. The browser displays native error messages and prevents submission until constraints are met.</p>
+          <table class="mini-table">
+            <thead><tr><th>Attribute</th><th>Example</th><th>What it enforces</th></tr></thead>
+            <tbody>
+              <tr><td><code>required</code></td><td><code>&lt;input required&gt;</code></td><td>Field cannot be empty on submit.</td></tr>
+              <tr><td><code>minlength</code> / <code>maxlength</code></td><td><code>minlength="8"</code></td><td>Character count bounds for text inputs.</td></tr>
+              <tr><td><code>min</code> / <code>max</code></td><td><code>min="0" max="100"</code></td><td>Numeric or date range.</td></tr>
+              <tr><td><code>pattern</code></td><td><code>pattern="[A-Z]{3}"</code></td><td>Regex the value must match.</td></tr>
+              <tr><td><code>type="email"</code></td><td><code>type="email"</code></td><td>Validates basic email format.</td></tr>
+              <tr><td><code>type="url"</code></td><td><code>type="url"</code></td><td>Validates URL syntax including scheme.</td></tr>
+            </tbody>
+          </table>
+          <h3>Linking Labels to Controls</h3>
+          <p>Every input must have an accessible name. There are three ways to achieve this:</p>
+          <div class="grid">
+            <article class="card span-4"><h3>1. Explicit <code>for</code>/<code>id</code></h3><p>The <code>&lt;label for="x"&gt;</code> pairs with <code>&lt;input id="x"&gt;</code>. Clicking the label focuses the input. Most reliable.</p></article>
+            <article class="card span-4"><h3>2. Wrapping label</h3><p>Put the <code>&lt;input&gt;</code> <em>inside</em> the <code>&lt;label&gt;</code>. The association is implicit. Omit <code>for</code>/<code>id</code>.</p></article>
+            <article class="card span-4"><h3>3. <code>aria-label</code></h3><p>For icon-only inputs (e.g. a search icon button) add <code>aria-label="Search"</code> directly to the control.</p></article>
+          </div>
+          <div class="callout know"><strong>Mobile keyboard hint</strong>Use <code>inputmode</code> to show the right on-screen keyboard: <code>inputmode="numeric"</code> shows a number pad, <code>inputmode="email"</code> shows the @ symbol prominently without changing the input's type or validation.</div>
         </section>
 
         <section class="doc-section" id="semantics">
@@ -862,6 +1007,22 @@
           </div>
           <pre><code><span><span class="tag">&lt;body&gt;</span></span><span>  <span class="tag">&lt;header&gt;&lt;nav</span> <span class="attr">aria-label</span>=<span class="value">"Primary"</span><span class="tag">&gt;</span><span class="text">...</span><span class="tag">&lt;/nav&gt;&lt;/header&gt;</span></span><span>  <span class="tag">&lt;main&gt;</span></span><span>    <span class="tag">&lt;article&gt;</span></span><span>      <span class="tag">&lt;h1&gt;</span><span class="text">Release notes</span><span class="tag">&lt;/h1&gt;</span></span><span>      <span class="tag">&lt;section&gt;&lt;h2&gt;</span><span class="text">Improvements</span><span class="tag">&lt;/h2&gt;&lt;/section&gt;</span></span><span>    <span class="tag">&lt;/article&gt;</span></span><span>  <span class="tag">&lt;/main&gt;</span></span><span>  <span class="tag">&lt;footer&gt;</span><span class="text">Support and legal links</span><span class="tag">&lt;/footer&gt;</span></span><span><span class="tag">&lt;/body&gt;</span></span></code></pre>
           <div class="callout know"><strong>Developer insight</strong>A <code>div</code> is not wrong. It is simply neutral. Reach for semantic elements when the browser should understand purpose.</div>
+          <h3>Semantic Element Purpose Table</h3>
+          <table class="mini-table">
+            <thead><tr><th>Element</th><th>Purpose</th><th>When to use it</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;header&gt;</code></td><td>Introductory content or navigation for its parent.</td><td>Top of page or top of an article/section.</td></tr>
+              <tr><td><code>&lt;nav&gt;</code></td><td>Major navigation links.</td><td>Site navigation, pagination, table of contents.</td></tr>
+              <tr><td><code>&lt;main&gt;</code></td><td>The unique primary content of the page.</td><td>Once per page, never nested inside articles.</td></tr>
+              <tr><td><code>&lt;article&gt;</code></td><td>Self-contained, independently distributable content.</td><td>Blog posts, news items, product cards.</td></tr>
+              <tr><td><code>&lt;section&gt;</code></td><td>A thematic grouping, usually with a heading.</td><td>Chapters, tabbed panels, named document regions.</td></tr>
+              <tr><td><code>&lt;aside&gt;</code></td><td>Tangentially related content.</td><td>Sidebars, pull quotes, advertising, related links.</td></tr>
+              <tr><td><code>&lt;footer&gt;</code></td><td>Closing metadata for its parent.</td><td>Author, copyright, related links at page or article end.</td></tr>
+              <tr><td><code>&lt;figure&gt;</code></td><td>Self-contained content with optional caption.</td><td>Images, diagrams, code blocks with captions.</td></tr>
+              <tr><td><code>&lt;dialog&gt;</code></td><td>Modal or non-modal dialog box.</td><td>Confirmation dialogs, lightboxes — no JS needed to open with <code>open</code> attribute.</td></tr>
+            </tbody>
+          </table>
+          <details><summary>Divs vs semantic elements: a real example</summary><p>Consider a blog post. Using divs everywhere: <code>&lt;div class="post"&gt;&lt;div class="title"&gt;…&lt;/div&gt;</code>. A screen reader announces "group" for every div. Using semantic HTML: <code>&lt;article&gt;&lt;h1&gt;…&lt;/h1&gt;&lt;section&gt;…</code>. A screen reader announces "article", "heading level 1", "region" — giving the user a meaningful document map they can jump through quickly.</p></details>
         </section>
 
         <section class="doc-section" id="apis">
@@ -875,6 +1036,13 @@
           </div>
           <pre><code><span><span class="tag">&lt;canvas</span> <span class="attr">width</span>=<span class="value">"640"</span> <span class="attr">height</span>=<span class="value">"360"</span><span class="tag">&gt;</span></span><span>  <span class="text">Your browser can display a fallback description here.</span></span><span><span class="tag">&lt;/canvas&gt;</span></span><span><span class="tag">&lt;template</span> <span class="attr">id</span>=<span class="value">"card-template"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;article</span> <span class="attr">class</span>=<span class="value">"card"</span><span class="tag">&gt;&lt;slot</span> <span class="attr">name</span>=<span class="value">"title"</span><span class="tag">&gt;&lt;/slot&gt;&lt;/article&gt;</span></span><span><span class="tag">&lt;/template&gt;</span></span></code></pre>
           <details><summary>API notes</summary><p>Geolocation, drag and drop, storage, workers, and web components become powerful with JavaScript, but HTML still defines permissions surfaces, fallback text, templates, custom element positions, and accessible structure.</p></details>
+          <h3>Native HTML5 Elements That Don't Need JavaScript</h3>
+          <div class="grid">
+            <article class="card span-4"><h3><code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code></h3><p>Creates an expand/collapse disclosure widget natively. No JS needed. This very page uses them.</p></article>
+            <article class="card span-4"><h3><code>&lt;dialog&gt;</code></h3><p>A native modal/non-modal dialog. Add the <code>open</code> attribute to show it inline. JS is needed for <code>showModal()</code> but not for basic display.</p></article>
+            <article class="card span-4"><h3><code>&lt;progress&gt;</code> / <code>&lt;meter&gt;</code></h3><p><code>&lt;progress value="70" max="100"&gt;</code> renders a native progress bar. <code>&lt;meter&gt;</code> shows a scalar measurement within a range.</p></article>
+          </div>
+          <div class="callout tip"><strong>Custom Elements</strong>You can define your own HTML tags with the Web Components API: <code>&lt;my-card&gt;</code>, <code>&lt;data-chart&gt;</code>. HTML is the declaration; JavaScript registers the behaviour. The tag name must contain a hyphen.</div>
         </section>
 
         <section class="doc-section" id="accessibility">
@@ -896,6 +1064,30 @@
             </tbody>
           </table>
           <div class="callout danger"><strong>ARIA caution</strong>ARIA can repair missing semantics, but it can also break native behavior. Prefer real HTML elements first.</div>
+          <h3>Quick Accessibility Checklist</h3>
+          <ul>
+            <li>Every image has descriptive <code>alt</code> text, or <code>alt=""</code> if purely decorative.</li>
+            <li>Every form control has a visible, programmatically associated <code>&lt;label&gt;</code>.</li>
+            <li>Heading levels go in order (<code>h1</code> → <code>h2</code> → <code>h3</code>) without skipping.</li>
+            <li>Colour contrast is at least 4.5:1 for normal text (WCAG AA).</li>
+            <li>No information is conveyed by colour alone.</li>
+            <li>All interactive elements are reachable and operable by keyboard (Tab, Enter, Space, arrow keys).</li>
+            <li>Focus indicators are clearly visible — never <code>outline: none</code> without a replacement.</li>
+            <li>Videos have captions; audio has transcripts.</li>
+            <li>Pages work without JavaScript for core content and navigation.</li>
+            <li>Language is declared: <code>&lt;html lang="en"&gt;</code>.</li>
+          </ul>
+          <h3>ARIA Roles You'll Actually Use</h3>
+          <table class="mini-table">
+            <thead><tr><th>Role</th><th>When to add it</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>role="alert"</code></td><td>For dynamic error or status messages injected by JS.</td><td><code>&lt;p role="alert"&gt;Error: invalid email&lt;/p&gt;</code></td></tr>
+              <tr><td><code>role="status"</code></td><td>Polite live region updates (loading states, success messages).</td><td><code>&lt;div role="status"&gt;Saved!&lt;/div&gt;</code></td></tr>
+              <tr><td><code>aria-expanded</code></td><td>Toggleable regions like accordions or dropdowns.</td><td><code>&lt;button aria-expanded="false"&gt;</code></td></tr>
+              <tr><td><code>aria-hidden="true"</code></td><td>Decorative or duplicated content to hide from AT.</td><td>Icon SVGs alongside visible text.</td></tr>
+              <tr><td><code>aria-describedby</code></td><td>Link a control to a hint or error paragraph by ID.</td><td><code>&lt;input aria-describedby="hint-1"&gt;</code></td></tr>
+            </tbody>
+          </table>
         </section>
 
         <section class="doc-section" id="seo">
@@ -904,6 +1096,20 @@
           <p>Search engines reward understandable documents. Use unique titles, clear descriptions, canonical URLs, semantic headings, structured data, and share metadata.</p>
           <pre><code><span><span class="tag">&lt;head&gt;</span></span><span>  <span class="tag">&lt;title&gt;</span><span class="text">HTML Forms Guide | Web Handbook</span><span class="tag">&lt;/title&gt;</span></span><span>  <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"description"</span> <span class="attr">content</span>=<span class="value">"Learn accessible HTML forms with examples."</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="value">"canonical"</span> <span class="attr">href</span>=<span class="value">"https://example.com/html/forms"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;meta</span> <span class="attr">property</span>=<span class="value">"og:title"</span> <span class="attr">content</span>=<span class="value">"HTML Forms Guide"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"twitter:card"</span> <span class="attr">content</span>=<span class="value">"summary_large_image"</span><span class="tag">&gt;</span></span><span><span class="tag">&lt;/head&gt;</span></span></code></pre>
           <div class="callout tip"><strong>Semantic SEO</strong>Use one clear <code>h1</code>, descriptive section headings, meaningful anchor text, and real article structure before reaching for advanced metadata.</div>
+          <h3>Structured Data with JSON-LD</h3>
+          <p>JSON-LD is Google's preferred format for structured data. Embed it in a <code>&lt;script type="application/ld+json"&gt;</code> tag inside your <code>&lt;head&gt;</code>. It doesn't change the visible page but enables rich results in search (stars, breadcrumbs, FAQs).</p>
+          <pre><code><span><span class="tag">&lt;script</span> <span class="attr">type</span>=<span class="value">"application/ld+json"</span><span class="tag">&gt;</span></span><span><span class="text">{</span></span><span><span class="text">  "@context": "https://schema.org",</span></span><span><span class="text">  "@type": "Article",</span></span><span><span class="text">  "headline": "HTML Is Not What You Think",</span></span><span><span class="text">  "author": { "@type": "Person", "name": "Your Name" },</span></span><span><span class="text">  "datePublished": "2026-05-07"</span></span><span><span class="text">}</span></span><span><span class="tag">&lt;/script&gt;</span></span></code></pre>
+          <h3>SEO Checklist</h3>
+          <ul>
+            <li>Unique, descriptive <code>&lt;title&gt;</code> on every page (50–60 chars).</li>
+            <li>Compelling <code>meta description</code> under 160 characters.</li>
+            <li>One <code>&lt;h1&gt;</code> per page matching the page's main topic.</li>
+            <li><code>&lt;link rel="canonical"&gt;</code> to prevent duplicate-content penalties.</li>
+            <li>Open Graph and Twitter Card meta tags for social sharing.</li>
+            <li>Schema.org structured data for rich results.</li>
+            <li>Clean, human-readable URLs reflected in link text.</li>
+            <li>Fast page load (Core Web Vitals: LCP, CLS, INP).</li>
+          </ul>
         </section>
 
         <section class="doc-section" id="performance">
@@ -918,6 +1124,22 @@
             <li>Preload only genuinely critical resources.</li>
             <li>Use image dimensions to prevent layout shift.</li>
           </ul>
+          <h3>Core Web Vitals Explained</h3>
+          <table class="mini-table">
+            <thead><tr><th>Metric</th><th>Stands for</th><th>HTML impact</th><th>Good threshold</th></tr></thead>
+            <tbody>
+              <tr><td>LCP</td><td>Largest Contentful Paint</td><td>Preload the hero image; avoid lazy-loading above-fold images.</td><td>&lt; 2.5 s</td></tr>
+              <tr><td>CLS</td><td>Cumulative Layout Shift</td><td>Set <code>width</code>/<code>height</code> on images and iframes; reserve space for ads.</td><td>&lt; 0.1</td></tr>
+              <tr><td>INP</td><td>Interaction to Next Paint</td><td>Keep DOM depth low; avoid enormous layout trees reacting to user input.</td><td>&lt; 200 ms</td></tr>
+            </tbody>
+          </table>
+          <h3>Resource Hints Reference</h3>
+          <div class="grid">
+            <article class="card span-3"><h3><code>preload</code></h3><p>Forces the browser to fetch a resource early. Use for critical fonts, hero images, and above-fold CSS/JS.</p></article>
+            <article class="card span-3"><h3><code>prefetch</code></h3><p>Low-priority hint to fetch a resource likely needed on the <em>next</em> page. Browser may ignore under memory pressure.</p></article>
+            <article class="card span-3"><h3><code>preconnect</code></h3><p>Opens a TCP/TLS connection to a third-party origin early. Useful for CDN domains or API hosts.</p></article>
+            <article class="card span-3"><h3><code>dns-prefetch</code></h3><p>Resolves the DNS of an origin in advance. Lighter than preconnect; use when preconnect is too aggressive.</p></article>
+          </div>
         </section>
 
         <section class="doc-section" id="advanced">
@@ -926,6 +1148,17 @@
           <p>Advanced HTML is about contracts: attributes for data, templates for inert markup, microdata for machine meaning, and progressive enhancement for durable experiences.</p>
           <pre><code><span><span class="tag">&lt;article</span> <span class="attr">itemscope</span> <span class="attr">itemtype</span>=<span class="value">"https://schema.org/Article"</span> <span class="attr">data-state</span>=<span class="value">"featured"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;h2</span> <span class="attr">itemprop</span>=<span class="value">"headline"</span><span class="tag">&gt;</span><span class="text">Semantic systems scale</span><span class="tag">&lt;/h2&gt;</span></span><span>  <span class="tag">&lt;time</span> <span class="attr">datetime</span>=<span class="value">"2026-05-07"</span> <span class="attr">itemprop</span>=<span class="value">"datePublished"</span><span class="tag">&gt;</span><span class="text">May 7, 2026</span><span class="tag">&lt;/time&gt;</span></span><span><span class="tag">&lt;/article&gt;</span></span><span><span class="tag">&lt;template</span> <span class="attr">id</span>=<span class="value">"profile-card"</span><span class="tag">&gt;</span></span><span>  <span class="tag">&lt;slot</span> <span class="attr">name</span>=<span class="value">"avatar"</span><span class="tag">&gt;&lt;/slot&gt;</span></span><span><span class="tag">&lt;/template&gt;</span></span></code></pre>
           <details><summary>Shadow DOM and slots, in plain language</summary><p>Web components can use shadow DOM to encapsulate internal structure and styles. The <code>slot</code> element marks where outside content can be projected into that component. HTML defines the shape; scripts usually attach behavior.</p></details>
+          <h3>Data Attributes</h3>
+          <p>Any attribute beginning with <code>data-</code> is a custom data attribute. They are safe to use on any element and are ideal for attaching application state to HTML without misusing native attributes.</p>
+          <pre><code><span><span class="tag">&lt;button</span> <span class="attr">data-action</span>=<span class="value">"delete"</span> <span class="attr">data-id</span>=<span class="value">"42"</span><span class="tag">&gt;</span><span class="text">Delete item</span><span class="tag">&lt;/button&gt;</span></span></code></pre>
+          <p>Access them in JavaScript via <code>element.dataset.action</code> and <code>element.dataset.id</code>, or style them in CSS with <code>[data-action="delete"] { color: red; }</code>.</p>
+          <h3>Progressive Enhancement Strategy</h3>
+          <div class="timeline" aria-label="Progressive enhancement steps">
+            <div class="time-item"><b>Layer 1 — HTML</b> Build the fully working, accessible document first. Forms submit, links navigate, content is readable — with zero CSS or JS.</div>
+            <div class="time-item"><b>Layer 2 — CSS</b> Add visual design, layout, animation, and responsive behaviour. The page is now beautiful but still functional without Layer 3.</div>
+            <div class="time-item"><b>Layer 3 — JavaScript</b> Enhance with interactivity, real-time validation, animations, and SPA behaviour. Treat this layer as an upgrade, not a requirement.</div>
+          </div>
+          <div class="callout know"><strong>Why progressive enhancement matters</strong>If your JavaScript fails (slow network, ad blockers, errors), users with HTML+CSS still get a working experience. This is especially critical for forms, navigation, and core content.</div>
         </section>
 
         <section class="doc-section" id="security">
@@ -938,6 +1171,22 @@
             <article class="card span-4"><h3>CSP overview</h3><p>Content Security Policy is delivered by headers or meta tags to restrict resource execution and loading.</p></article>
             <article class="card span-4"><h3>Embeds</h3><p>Use <code>sandbox</code>, <code>allow</code>, <code>title</code>, and referrer controls for iframes.</p></article>
           </div>
+          <h3>XSS Attack Vector Example</h3>
+          <p>Cross-Site Scripting (XSS) occurs when untrusted input is injected into the DOM as HTML. Consider a search page that reflects the query in a heading:</p>
+          <div class="callout danger"><strong>Dangerous — never do this</strong>If a user enters <code>&lt;img src=x onerror="stealCookies()"&gt;</code> and your server injects it directly: <code>&lt;h2&gt;&lt;img src=x onerror="stealCookies()"&gt;&lt;/h2&gt;</code> the script executes in every visitor's browser.</div>
+          <div class="callout tip"><strong>Safe approach</strong>Always escape user content server-side before inserting into HTML: replace <code>&lt;</code> with <code>&amp;lt;</code> and <code>&gt;</code> with <code>&amp;gt;</code>. Use your framework's safe templating, never raw HTML injection.</div>
+          <h3>Content Security Policy via <code>&lt;meta&gt;</code></h3>
+          <pre><code><span><span class="tag">&lt;meta</span> <span class="attr">http-equiv</span>=<span class="value">"Content-Security-Policy"</span></span><span>     <span class="attr">content</span>=<span class="value">"default-src 'self'; img-src https:; script-src 'self'"</span><span class="tag">&gt;</span></span></code></pre>
+          <p>This restricts scripts to the same origin, images to HTTPS, and blocks everything else by default. Prefer HTTP headers over meta for CSP when possible — they apply before any HTML is parsed.</p>
+          <table class="mini-table">
+            <thead><tr><th>Security attribute</th><th>Element</th><th>What it prevents</th></tr></thead>
+            <tbody>
+              <tr><td><code>sandbox</code></td><td><code>&lt;iframe&gt;</code></td><td>Blocks scripts, form submission, popups, and same-origin access unless individually allowed.</td></tr>
+              <tr><td><code>rel="noopener"</code></td><td><code>&lt;a target="_blank"&gt;</code></td><td>Prevents the opened page from accessing your window via <code>window.opener</code>.</td></tr>
+              <tr><td><code>referrerpolicy="no-referrer"</code></td><td><code>&lt;a&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;iframe&gt;</code></td><td>Stops the browser sending the originating URL to the destination.</td></tr>
+              <tr><td><code>crossorigin="anonymous"</code></td><td><code>&lt;img&gt;</code>, <code>&lt;script&gt;</code></td><td>Enables CORS for the resource without sending credentials.</td></tr>
+            </tbody>
+          </table>
         </section>
 
         <section class="doc-section" id="best-practices">
@@ -952,6 +1201,25 @@
             <li>Validate forms with native attributes and pair every control with a label.</li>
           </ul>
           <div class="callout know"><strong>Advanced developer insight</strong>Most HTML bugs are not syntax failures; they are meaning failures: a button pretending to be a link, a div pretending to be a heading, or a visual table pretending not to be data.</div>
+          <h3>Button vs Anchor: Know the Difference</h3>
+          <table class="mini-table">
+            <thead><tr><th>Element</th><th>Use when</th><th>Default behaviour</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;button&gt;</code></td><td>Performing an action (submit, open dialog, toggle UI).</td><td>Submits nearest form; activatable by Enter and Space.</td></tr>
+              <tr><td><code>&lt;a href&gt;</code></td><td>Navigating to a URL or page section.</td><td>Follows href; activatable by Enter only.</td></tr>
+              <tr><td><code>&lt;input type="submit"&gt;</code></td><td>Form submission with a fixed text label.</td><td>Same as button type=submit but content is attribute, not child.</td></tr>
+            </tbody>
+          </table>
+          <p>A <code>&lt;div&gt;</code> or <code>&lt;span&gt;</code> with an <code>onclick</code> handler has no keyboard support, no role, no accessible name, and no native press feedback. Users without mice cannot activate it at all.</p>
+          <h3>HTML Validation</h3>
+          <p>Run your pages through the <a href="https://validator.w3.org/" rel="noopener">W3C Markup Validator</a> regularly. Common errors caught by validation:</p>
+          <ul>
+            <li>Duplicate <code>id</code> values on the same page.</li>
+            <li>Missing required attributes like <code>alt</code> on images.</li>
+            <li>Improperly nested elements (e.g. <code>&lt;p&gt;</code> containing <code>&lt;div&gt;</code>).</li>
+            <li>Obsolete attributes (<code>align</code>, <code>bgcolor</code>, <code>border</code>) that should be handled by CSS.</li>
+            <li>Missing <code>&lt;/li&gt;</code> or other forgotten closing tags.</li>
+          </ul>
         </section>
 
         <section class="doc-section" id="future">
@@ -964,6 +1232,18 @@
             <article class="card span-3"><h3>Native controls</h3><p>Elements such as <code>dialog</code>, <code>details</code>, and form controls keep improving.</p></article>
             <article class="card span-3"><h3>Progressive UX</h3><p>Durable experiences work first as documents, then improve as capabilities appear.</p></article>
           </div>
+          <h3>Emerging HTML Features to Watch</h3>
+          <table class="mini-table">
+            <thead><tr><th>Feature</th><th>Status</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td>Popover API</td><td>Baseline (2024)</td><td><code>popover</code> attribute creates accessible popovers without JavaScript for basic show/hide.</td></tr>
+              <tr><td>Declarative Shadow DOM</td><td>Baseline (2024)</td><td><code>&lt;template shadowrootmode="open"&gt;</code> attaches shadow DOM server-side, enabling SSR of web components.</td></tr>
+              <tr><td><code>&lt;selectlist&gt;</code> / Customizable Select</td><td>In progress</td><td>Allows full CSS styling of <code>&lt;select&gt;</code> dropdowns — a long-standing developer request.</td></tr>
+              <tr><td>Invoker Commands</td><td>In progress</td><td><code>commandfor</code> and <code>command</code> attributes to trigger dialog open/close, popover toggle without JS.</td></tr>
+              <tr><td>Interest Invoker</td><td>Proposal</td><td>Keyboard/pointer hover that triggers tooltips declaratively.</td></tr>
+            </tbody>
+          </table>
+          <div class="callout know"><strong>Living Standard</strong>HTML has no version numbers anymore. Changes are made continuously to the WHATWG HTML Living Standard and shipped by browsers individually. The best way to track new features is <a href="https://web.dev/blog" rel="noopener">web.dev</a> and <a href="https://caniuse.com" rel="noopener">caniuse.com</a>.</div>
         </section>
 
         <section class="doc-section" id="cheat-sheet">
@@ -993,6 +1273,14 @@
             <article class="card span-6"><h3>DOM</h3><p>The browser's tree representation of the document, exposed to platform APIs and assistive technologies.</p></article>
             <article class="card span-6"><h3>Landmark</h3><p>A major page region such as <code>main</code>, <code>nav</code>, or <code>footer</code> that helps navigation.</p></article>
             <article class="card span-6"><h3>Progressive enhancement</h3><p>Building a working baseline with HTML, then layering richer presentation and behavior when supported.</p></article>
+            <article class="card span-6"><h3>Accessibility Tree</h3><p>A parallel representation of the DOM, computed by the browser, that exposes roles, names, states, and properties to assistive technology like screen readers.</p></article>
+            <article class="card span-6"><h3>Void Element</h3><p>An element with no closing tag and no child nodes: <code>&lt;br&gt;</code>, <code>&lt;hr&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;input&gt;</code>, <code>&lt;meta&gt;</code>, <code>&lt;link&gt;</code>.</p></article>
+            <article class="card span-6"><h3>ARIA</h3><p>Accessible Rich Internet Applications — a set of attributes (roles, states, properties) that supplement native HTML semantics for complex widgets.</p></article>
+            <article class="card span-6"><h3>Doctype</h3><p><code>&lt;!doctype html&gt;</code> triggers standards mode in browsers, preventing the quirks-mode rendering that predates HTML5.</p></article>
+            <article class="card span-6"><h3>Phrasing Content</h3><p>HTML's category for elements that belong in running text: <code>&lt;strong&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;span&gt;</code>. These cannot contain block-level children.</p></article>
+            <article class="card span-6"><h3>Flow Content</h3><p>The broad category covering most elements that can appear in the <code>&lt;body&gt;</code>: headings, paragraphs, lists, tables, forms, sections, and more.</p></article>
+            <article class="card span-6"><h3>Replaced Element</h3><p>An element whose content is defined by an external resource: <code>&lt;img&gt;</code>, <code>&lt;video&gt;</code>, <code>&lt;iframe&gt;</code>. Its intrinsic size comes from the resource, not the HTML.</p></article>
+            <article class="card span-6"><h3>Shadow DOM</h3><p>An encapsulated sub-tree attached to an element, with its own scoped styles and markup. Used in web components to hide internal implementation details.</p></article>
           </div>
         </section>
 
@@ -1003,6 +1291,11 @@
           <details><summary>Can HTML be interactive without JavaScript?</summary><p>Yes. Native links, forms, validation, media controls, <code>details</code>, anchors, focus states, and CSS interactions create meaningful interactivity.</p></details>
           <details><summary>Should I use ARIA everywhere?</summary><p>No. Use native semantic elements first. Add ARIA only when it improves information that native HTML cannot express.</p></details>
           <details><summary>What is the most common beginner mistake?</summary><p>Choosing elements by visual appearance instead of meaning. HTML should describe what content is, then CSS can decide how it looks.</p></details>
+          <details><summary>What is the difference between <code>id</code> and <code>class</code>?</summary><p><code>id</code> must be unique per page and is used for document anchors, JavaScript targeting, and ARIA references. <code>class</code> can be reused on many elements and is primarily a styling and JS selection hook.</p></details>
+          <details><summary>Should I close void elements like <code>&lt;img /&gt;</code>?</summary><p>In HTML5 the trailing slash is optional and has no effect: <code>&lt;img src="..." alt="..."&gt;</code> is equivalent to <code>&lt;img src="..." alt="..." /&gt;</code>. The slash is required in XHTML but not in HTML.</p></details>
+          <details><summary>What is the difference between <code>&lt;section&gt;</code> and <code>&lt;div&gt;</code>?</summary><p><code>&lt;section&gt;</code> represents a thematic grouping with implied meaning — it appears in document outlines and landmark navigation. <code>&lt;div&gt;</code> is a neutral generic container with no semantic role. Prefer <code>&lt;section&gt;</code> only when the content has a discernible heading.</p></details>
+          <details><summary>When should I use <code>&lt;button&gt;</code> vs <code>&lt;a&gt;</code>?</summary><p>Use <code>&lt;button&gt;</code> for actions: submitting forms, toggling modals, incrementing counters. Use <code>&lt;a href&gt;</code> for destinations: navigating to URLs or page sections. Never use a <code>&lt;div&gt;</code> or <code>&lt;span&gt;</code> for either role.</p></details>
+          <details><summary>Does HTML order matter for SEO?</summary><p>Source order affects how crawlers read content. Put your main <code>&lt;h1&gt;</code> and primary content near the top of the <code>&lt;body&gt;</code>. Crawlers also see <code>&lt;head&gt;</code> metadata — title, description, canonical, and structured data — before any body content.</p></details>
         </section>
 
         <section class="doc-section" id="resources">
@@ -1010,6 +1303,27 @@
           <h2>Resources</h2>
           <p>Continue with the HTML Living Standard, MDN HTML docs, WAI accessibility guidance, web.dev performance material, and browser compatibility data. Read examples in production pages with the same question each time: what meaning is this markup trying to preserve?</p>
           <div class="callout tip"><strong>Practice path</strong>Build a resume, a documentation article, a checkout form, a media gallery, and a comparison table using only HTML first. Then add CSS. That order sharpens your semantic instincts fast.</div>
+          <h3>Structured Practice Projects</h3>
+          <div class="grid">
+            <article class="card span-4"><h3>Project 1 — Resume</h3><p>Use <code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;dl&gt;</code>, <code>&lt;time&gt;</code>, and <code>&lt;address&gt;</code>. Focus on correct landmark structure and heading hierarchy.</p></article>
+            <article class="card span-4"><h3>Project 2 — Blog Post</h3><p>Write a full article with <code>&lt;figure&gt;</code>, <code>&lt;blockquote cite&gt;</code>, <code>&lt;abbr&gt;</code>, <code>&lt;aside&gt;</code> for a sidebar, and a <code>&lt;nav&gt;</code> for prev/next links.</p></article>
+            <article class="card span-4"><h3>Project 3 — Checkout Form</h3><p>Build a multi-step form with <code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code>, all input types, native validation, <code>autocomplete</code> tokens, and zero JavaScript.</p></article>
+            <article class="card span-4"><h3>Project 4 — Data Table</h3><p>Create a comparison table with <code>&lt;caption&gt;</code>, <code>scope="col"</code>, <code>scope="row"</code>, <code>colspan</code>, and <code>rowspan</code>. Test it with a screen reader.</p></article>
+            <article class="card span-4"><h3>Project 5 — Media Gallery</h3><p>Build an image gallery using <code>&lt;figure&gt;</code>, <code>&lt;picture&gt;</code>, <code>srcset</code>, and <code>loading="lazy"</code>. Ensure every image has meaningful <code>alt</code> text.</p></article>
+            <article class="card span-4"><h3>Project 6 — Accessible Nav</h3><p>Implement a skip link, a main navigation with <code>aria-label</code>, breadcrumbs with <code>aria-current="page"</code>, and a mobile hamburger toggle with <code>aria-expanded</code>.</p></article>
+          </div>
+          <h3>Recommended External Resources</h3>
+          <table class="mini-table">
+            <thead><tr><th>Resource</th><th>Best for</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://html.spec.whatwg.org/" rel="noopener">WHATWG HTML Living Standard</a></td><td>Authoritative specification for every element and attribute.</td></tr>
+              <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTML" rel="noopener">MDN Web Docs — HTML</a></td><td>Practical reference with examples and browser compatibility tables.</td></tr>
+              <tr><td><a href="https://www.w3.org/WAI/WCAG21/quickref/" rel="noopener">WCAG 2.1 Quick Reference</a></td><td>Accessibility success criteria with techniques and failures.</td></tr>
+              <tr><td><a href="https://web.dev/learn/html" rel="noopener">web.dev — Learn HTML</a></td><td>Google's structured HTML course covering fundamentals to advanced patterns.</td></tr>
+              <tr><td><a href="https://caniuse.com" rel="noopener">Can I Use</a></td><td>Browser support tables for HTML, CSS, and JS features.</td></tr>
+              <tr><td><a href="https://validator.w3.org/" rel="noopener">W3C Markup Validator</a></td><td>Validate your HTML for syntax errors, missing attributes, and accessibility hints.</td></tr>
+            </tbody>
+          </table>
         </section>
 
         <footer>
